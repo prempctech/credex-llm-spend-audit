@@ -13,3 +13,11 @@
 - Day 4 (22 Dec): backend API + database + auth
 - Day 5 (23 Dec): deploy, docs, customer conversations, GTM notes
 - Day 6 (24 Dec): demo video, final README, submit
+
+## Day 3 - 21 Dec 2026
+- Honest note: Day 2 (20 Dec) commit missed — repo processing was blocked by a security check, so no commit landed that day. Pricing/audit work was built outside the repo and landed today after approval. No backdating.
+- pricing.js: 10 models across 3 providers, USD per 1M tokens, source + check date per entry.
+- audit.js: rules engine — prompt caching, batch API, cheaper-model candidate, unused seats, with per-rule savings breakdown.
+- audit.test.js: 7 tests, all passing (node --test: 7 pass, 0 fail).
+- index.html: dashboard with audit form, current vs optimised cards, bar chart, priced recommendations.
+- Next: backend/API or deploy, customer conversations (0/3 so far), demo video before 24 Dec deadline.
