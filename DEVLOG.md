@@ -21,3 +21,12 @@
 - audit.test.js: 7 tests, all passing (node --test: 7 pass, 0 fail).
 - index.html: dashboard with audit form, current vs optimised cards, bar chart, priced recommendations.
 - Next: backend/API or deploy, customer conversations (0/3 so far), demo video before 24 Dec deadline.
+
+## Day 4 - 22 Dec 2026
+- server.js: zero-dependency Node backend (node:http, no Express/Mongo to provision) serving the dashboard plus a JSON API — `GET /api/health`, `GET /api/models`, `POST /api/audit` (validated, 64 KB body cap, saved server-side), `GET /api/audits`, `DELETE /api/audits/:id`.
+- Storage: JSON file store (`data/audits.json`, git-ignored) with atomic tmp+rename writes and serialized write queue; corrupt/missing store starts empty instead of crashing.
+- Auth: audit endpoint stays public (it is the product); reading/deleting saved audits requires `Authorization: Bearer $AUDIT_API_TOKEN` when that env var is set. No token = open, local dev only — documented in README, token must be set before public deploy.
+- index.html: dashboard now calls `POST /api/audit` first and shows the saved audit id; falls back to the in-browser engine when no server is reachable (static file open still works).
+- Tests: 15/15 passing (7 engine + 8 API: health, models, audit save/list, auth 401, validation 400s, malformed JSON, delete/404, static + traversal 404). Live smoke check: health ok, sample audit $290 → $162.79/mo saved and listed.
+- Honest status: commit days 3/5 so far (19, 21, 22 Dec — 20 Dec missed, so 23 + 24 Dec commits are both required to reach 5). Customer conversations still 0/3. Deploy + demo video still pending before the 24 Dec deadline.
+- Next (23 Dec): deploy with live URL, GTM/conversation notes; (24 Dec): demo video, final README, submit.

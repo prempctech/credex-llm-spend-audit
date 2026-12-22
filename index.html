@@ -47,6 +47,7 @@
   <canvas id="chart" width="840" height="220" aria-label="Current vs optimised monthly cost chart"></canvas>
   <h2>Where the waste is</h2>
   <ul id="recs"></ul>
+  <p class="src" id="saved-note"></p>
   <p class="src">Prices USD per 1M tokens, compiled 20 Dec 2026 from sources cited per recommendation. Model-switch suggestions are candidates — validate quality on your own evals before switching.</p>
 </section>
 
@@ -74,9 +75,26 @@ function drawChart(current, optimized) {
   });
 }
 
-$("audit-form").addEventListener("submit", (e) => {
+async function runAudit(input) {
+  // Prefer the backend API (audit is saved server-side); fall back to the
+  // same engine in-browser when opened as a static file with no server.
+  try {
+    const res = await fetch("/api/audit", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    if (!res.ok) throw new Error(`API ${res.status}`);
+    const record = await res.json();
+    return { result: record.result, savedId: record.id };
+  } catch {
+    return { result: audit(input), savedId: null };
+  }
+}
+
+$("audit-form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const r = audit({
+  const { result: r, savedId } = await runAudit({
     modelId: $("modelId").value,
     inputTokens: +$("inputTokens").value,
     outputTokens: +$("outputTokens").value,
@@ -86,6 +104,9 @@ $("audit-form").addEventListener("submit", (e) => {
     unusedSeats: +$("unusedSeats").value,
     seatCostPerMonth: +$("seatCostPerMonth").value,
   });
+  $("saved-note").textContent = savedId
+    ? `Saved as audit ${savedId} via the API.`
+    : "Computed locally in your browser (no API server reachable).";
   $("results").hidden = false;
   $("current").textContent = money(r.currentMonthly);
   $("optimized").textContent = money(r.optimizedMonthly);

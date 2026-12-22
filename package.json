@@ -1,1 +1,1 @@
-{"type":"module","scripts":{"test":"node --test"}}
+{"engines":{"node":">=20"},"name":"credex-llm-spend-audit","private":true,"scripts":{"start":"node server.js","test":"node --test"},"type":"module","version":"0.4.0"}
