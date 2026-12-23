@@ -1,0 +1,6 @@
+{
+  "functions": {
+    "server.js": { "includeFiles": "{index.html,pricing.js,audit.js}" },
+    "api/**/*.js": { "includeFiles": "{index.html,pricing.js,audit.js}" }
+  }
+}

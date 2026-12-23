@@ -128,3 +128,10 @@ test("static dashboard is served and unknown routes 404", async () => {
   const missing = await fetch(`${base}/../server.js`);
   assert.equal(missing.status, 404);
 });
+
+test("vercel api entries export the shared handler", async () => {
+  for (const entry of ["./api/health.js", "./api/models.js", "./api/audit.js", "./api/audits.js", "./api/audits/[id].js"]) {
+    const mod = await import(entry);
+    assert.equal(typeof mod.default, "function", entry);
+  }
+});

@@ -64,8 +64,12 @@ function validateAuditInput(body) {
   return null;
 }
 
-export function createServer({
-  dataFile = process.env.AUDIT_DATA_FILE || path.join(ROOT, "data", "audits.json"),
+export function createHandler({
+  // On Vercel the filesystem is read-only except /tmp, and /tmp is
+  // per-instance ephemeral: saved audits there are best-effort demo
+  // storage, not durable. Locally the JSON file under data/ persists.
+  dataFile = process.env.AUDIT_DATA_FILE ||
+    (process.env.VERCEL ? "/tmp/audits.json" : path.join(ROOT, "data", "audits.json")),
   token = process.env.AUDIT_API_TOKEN || null,
 } = {}) {
   let audits = null; // loaded lazily on first use
@@ -84,11 +88,17 @@ export function createServer({
 
   function persist() {
     // Serialize writes so concurrent POSTs cannot interleave tmp files.
+    // Best-effort: a failed save (read-only/ephemeral fs) must not fail
+    // the audit itself, which is the product.
     writeChain = writeChain.then(async () => {
-      await mkdir(path.dirname(dataFile), { recursive: true });
-      const tmp = `${dataFile}.${process.pid}.tmp`;
-      await writeFile(tmp, JSON.stringify(audits, null, 2));
-      await rename(tmp, dataFile);
+      try {
+        await mkdir(path.dirname(dataFile), { recursive: true });
+        const tmp = `${dataFile}.${process.pid}.tmp`;
+        await writeFile(tmp, JSON.stringify(audits, null, 2));
+        await rename(tmp, dataFile);
+      } catch (err) {
+        console.error("audit persist failed:", err.message);
+      }
     });
     return writeChain;
   }
@@ -107,7 +117,7 @@ export function createServer({
     return Buffer.concat(chunks).toString("utf8");
   }
 
-  return createHttpServer(async (req, res) => {
+  return async (req, res) => {
     try {
       const url = new URL(req.url, "http://localhost");
       const { pathname } = url;
@@ -180,7 +190,11 @@ export function createServer({
       console.error(err);
       return sendJson(res, 500, { error: "Internal server error." });
     }
-  });
+  };
+}
+
+export function createServer(options) {
+  return createHttpServer(createHandler(options));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
@@ -192,3 +206,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
   });
 }
+
+// Vercel detects server.js as the root entrypoint and invokes the default
+// export as a (req, res) handler; locally `npm start` uses listen() above.
+export default createHandler();
