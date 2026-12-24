@@ -44,7 +44,7 @@ endpoint itself is public, with input validation and a 64 KB body cap.
 ```bash
 node --test
 ```
-16 tests: cost/cache/batch math, audit savings breakdown, API
+18 tests: cost/cache/batch math, audit savings breakdown, API
 health/models/audit/list/delete, auth, validation, and static serving.
 
 ## Files

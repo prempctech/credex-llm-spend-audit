@@ -47,13 +47,14 @@
   <canvas id="chart" width="840" height="220" aria-label="Current vs optimised monthly cost chart"></canvas>
   <h2>Where the waste is</h2>
   <ul id="recs"></ul>
+  <button type="button" id="download-csv">Download audit as CSV</button>
   <p class="src" id="saved-note"></p>
   <p class="src">Prices USD per 1M tokens, compiled 20 Dec 2026 from sources cited per recommendation. Model-switch suggestions are candidates — validate quality on your own evals before switching.</p>
 </section>
 
 <script type="module">
 import { MODELS } from "./pricing.js";
-import { audit } from "./audit.js";
+import { audit, auditToCsv } from "./audit.js";
 
 const $ = (id) => document.getElementById(id);
 $("modelId").innerHTML = MODELS.map(m =>
@@ -116,6 +117,14 @@ $("audit-form").addEventListener("submit", async (e) => {
     `<li><strong>${money(x.monthlySavings)}/mo</strong> — ${x.title}<br><span class="src">Source: ${x.source}${x.checked ? " · checked " + x.checked : ""}</span></li>`).join("")
     || "<li>No waste found at these inputs.</li>";
   drawChart(r.currentMonthly, r.optimizedMonthly);
+  $("download-csv").onclick = () => {
+    const blob = new Blob([auditToCsv(r)], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "llm-spend-audit.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
 });
 </script>
 </body>

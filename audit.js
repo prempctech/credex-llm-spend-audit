@@ -114,3 +114,24 @@ export function audit(input = {}) {
 }
 
 const round2 = (x) => Math.round(x * 100) / 100;
+
+// Flat CSV export of an audit result, so a founder can paste the numbers
+// into a spreadsheet or forward them to whoever owns the bill.
+export function auditToCsv(result) {
+  const esc = (v) => {
+    const s = String(v ?? "");
+    return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
+  };
+  const rows = [
+    ["section", "item", "monthly_usd", "source", "checked"],
+    ["summary", `current (${result.model})`, result.currentMonthly, "", ""],
+    ["summary", "optimised", result.optimizedMonthly, "", ""],
+    ["summary", "monthly savings", result.monthlySavings, "", ""],
+    ["summary", "savings pct", result.savingsPct, "", ""],
+    ["summary", "annual savings", result.annualSavings, "", ""],
+    ...result.recommendations.map((r) => [
+      "recommendation", r.title, r.monthlySavings, r.source, r.checked ?? "",
+    ]),
+  ];
+  return rows.map((row) => row.map(esc).join(",")).join("\n") + "\n";
+}

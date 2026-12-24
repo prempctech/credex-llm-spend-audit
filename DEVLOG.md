@@ -38,3 +38,9 @@
 - GTM.md added: target user, problem/pricing/channel hypotheses, explicitly pre-conversation — nothing in it is customer-validated.
 - Tests: 16/16 passing (added a test that every `api/` entry exports the shared handler).
 - Honest status: commit days 4/5 after today (19, 21, 22, 23 Dec; 20 Dec missed, no backdating — 24 Dec commit still required). Customer conversations still 0/3. Demo video + final submission due 24 Dec.
+
+## Day 6 - 24 Dec 2026 (deadline day)
+- CSV export: `auditToCsv()` in audit.js (summary + per-recommendation rows, proper quoting) and a "Download audit as CSV" button on the dashboard, so results can be pasted into a spreadsheet or forwarded to whoever owns the bill.
+- Tests: 18/18 passing (2 new CSV tests).
+- Commit days: 5/5 distinct days after today (19, 21, 22, 23, 24 Dec; 20 Dec was missed and is not backdated).
+- Honest status at submission time: live app + public repo + pricing research done; customer conversations 0/3 and demo video still pending on the builder's side — nothing here is fabricated to fill those gaps.

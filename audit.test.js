@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { monthlyCost, audit } from "./audit.js";
+import { monthlyCost, audit, auditToCsv } from "./audit.js";
 import { getModel } from "./pricing.js";
 
 test("cost calc: 1M in + 1M out on gpt-5.6-sol = $35", () => {
@@ -47,4 +47,28 @@ test("shares are clamped to 0..1", () => {
   const a = monthlyCost(m, { inputTokens: 1e6, cachedShare: 5, batchShare: -2 });
   const b = monthlyCost(m, { inputTokens: 1e6, cachedShare: 1, batchShare: 0 });
   assert.equal(a, b);
+});
+
+test("csv export carries summary + recommendation rows", () => {
+  const r = audit({
+    modelId: "gpt-5.6-sol",
+    inputTokens: 50e6, outputTokens: 10e6,
+    cachedShare: 0.6, batchShare: 0.3,
+    seats: 20, unusedSeats: 5, seatCostPerMonth: 25,
+  });
+  const csv = auditToCsv(r);
+  const lines = csv.trim().split("\n");
+  assert.equal(lines[0], "section,item,monthly_usd,source,checked");
+  assert.equal(lines.length, 6 + r.recommendations.length);
+  assert.ok(csv.includes(`summary,monthly savings,${r.monthlySavings},,`));
+  assert.ok(csv.includes("recommendation,"));
+});
+
+test("csv export quotes fields containing commas", () => {
+  const csv = auditToCsv({
+    model: "x", currentMonthly: 1, optimizedMonthly: 1,
+    monthlySavings: 0, savingsPct: 0, annualSavings: 0,
+    recommendations: [{ title: 'a, "b"', monthlySavings: 1, source: "s", checked: null }],
+  });
+  assert.ok(csv.includes('"a, ""b"""'));
 });
